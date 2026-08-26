@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "taxonomy_version": "example-v1",
+  "cases": {
+    "example_001.jpg": {
+      "expected_defects": [
+        {
+          "label": "example_defect_label",
+          "severity": "example_severity",
+          "evidence": ["Expert-authored visual observation"]
+        }
+      ],
+      "acceptable_alternatives": [],
+      "review_status": "pending_second_reviewer",
+      "notes": "Public example only; not a real benchmark label."
+    }
+  }
+}

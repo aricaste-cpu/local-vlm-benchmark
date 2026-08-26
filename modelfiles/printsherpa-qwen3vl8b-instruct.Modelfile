@@ -1,0 +1,11 @@
+# Variante no-thinking para el benchmark PrintSherpa.
+# Reutiliza los pesos locales de qwen3-vl:8b y solo cambia renderer/parser.
+FROM qwen3-vl:8b
+
+TEMPLATE {{ .Prompt }}
+RENDERER qwen3-vl-instruct
+PARSER qwen3-vl-instruct
+
+PARAMETER temperature 1
+PARAMETER top_k 20
+PARAMETER top_p 0.95

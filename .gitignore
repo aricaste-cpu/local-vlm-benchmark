@@ -1,0 +1,46 @@
+# Private test images (retain the explanatory file)
+images/*
+!images/README.md
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.bmp
+
+# Local benchmark results (publish only sanitized examples)
+results/*
+!results/.gitkeep
+
+# Private/local annotations
+ground_truth.json
+ground_truth.local.json
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.ps1
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# PowerShell and temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+*~
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

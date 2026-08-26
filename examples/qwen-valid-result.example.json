@@ -1,0 +1,37 @@
+{
+  "example_note": "Sanitized illustrative artifact based on a recorded qwen3-vl:8b-instruct run; local identifiers were replaced and evidence text was shortened for publication.",
+  "model": "qwen3-vl:8b-instruct",
+  "image": "example_001.png",
+  "image_path": "/data/fdm-test-images/example_001.png",
+  "request_settings": {
+    "endpoint": "/api/chat",
+    "stream": false,
+    "think": false,
+    "format": "json_schema"
+  },
+  "generation_options": {
+    "temperature": 0,
+    "num_predict": 512
+  },
+  "structured_response": {
+    "geometria_global": {
+      "estado": "normal",
+      "descripcion": "La geometría general de los elementos es consistente con el diseño esperado. No se observan desalineaciones estructurales ni deformaciones globales que sugieran fallos en la impresión."
+    },
+    "anomalia_estructural_principal": "Defecto de capas visibles en la superficie frontal del elemento central",
+    "evidencias": [
+      "En la cara frontal del elemento central, se observan líneas horizontales paralelas que corresponden a las capas de extrusión.",
+      "La textura de las capas es irregular en algunas zonas, con algunas capas más gruesas que otras.",
+      "En la parte superior del elemento central, se observa una acumulación de material no fusionado."
+    ],
+    "defecto_principal_mas_compatible": "Defecto de capas visibles",
+    "confianza_visual": "media",
+    "defectos_secundarios": [],
+    "alternativa": null
+  },
+  "duration_seconds": 69.373,
+  "done_reason": "stop",
+  "output_status": "valid",
+  "valid_diagnosis": true,
+  "error": null
+}

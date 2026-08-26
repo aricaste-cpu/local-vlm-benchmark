@@ -1,0 +1,40 @@
+{
+  "example_note": "Sanitized illustrative artifact based on a recorded minicpm-v:8b run; local identifiers were replaced and response text was shortened for publication. The complete original remains local and was rejected without repair.",
+  "model": "minicpm-v:8b",
+  "image": "example_002.jpg",
+  "image_path": "/data/fdm-test-images/example_002.jpg",
+  "request_settings": {
+    "endpoint": "/api/chat",
+    "stream": false,
+    "think": false,
+    "format": "json_schema"
+  },
+  "generation_options": {
+    "temperature": 0,
+    "num_predict": 512
+  },
+  "response": {
+    "geometria_global": {
+      "estado": "normal",
+      "descripcion": "La estructura general parece intacta."
+    },
+    "anomalia_estructural_principal": "Nivel de confianza alto",
+    "evidencias": [
+      "La superficie presenta marcas visibles, lo que indica un proceso inestable.",
+      "Las paredes no son uniformes, lo que sugiere variaciones de temperatura.",
+      "Algunas áreas parecen desgastadas, lo que podría deberse al flujo de material."
+    ],
+    "defecto_principal_mas_compatible": "Mala impresión",
+    "confianza_visual": "alta",
+    "defectos_secundarios": [],
+    "alternativa": null
+  },
+  "duration_seconds": 37.386,
+  "done_reason": "stop",
+  "output_status": "invalid_output",
+  "valid_diagnosis": false,
+  "error": "Semantic validation rejected causal and parameter language in visual evidence.",
+  "invalidation_reasons": [
+    "Evidence contains causal or process-parameter language."
+  ]
+}
