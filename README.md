@@ -1,22 +1,33 @@
 # Local VLM Benchmark
 
-A reproducible benchmark for evaluating locally hosted vision-language models across image datasets with consistent prompts, Structured Outputs, semantic validation, and performance metrics.
+**A dependency-light benchmark for evaluating local vision-language models (VLMs) on image datasets under repeatable conditions.**
 
-Local VLM Benchmark sends image cases to models hosted by [Ollama](https://ollama.com/), captures complete API responses, measures inference time, enforces a JSON Schema, and validates whether each response is usable by downstream software. It supports repeatable comparisons between models, prompts, datasets, and runtime configurations without changing source images or repairing model output.
+Local VLM Benchmark runs the same images, prompt, JSON Schema, and generation settings against models served by [Ollama](https://ollama.com/). It records raw REST API responses, validates structure and semantic constraints, measures latency and termination behavior, and preserves failures without repairing model output.
+
+| At a glance | Details |
+|---|---|
+| **Purpose** | Reproducible comparison of locally hosted VLMs on controlled image datasets |
+| **Core stack** | Python 3.10+, PowerShell 5.1+, Ollama REST API, JSON Schema |
+| **Evaluation signals** | Structured-output compliance, semantic validity, latency, termination, and errors |
+| **Execution model** | Sequential, one image and one request at a time |
+| **Included case study** | FDM 3D-printing defect diagnosis |
+| **Dependencies** | Python standard library only; no PowerShell modules required |
 
 > **Successful structured output compliance does not imply diagnostic accuracy.**
 
-## What this project evaluates
+## Problem
 
 A useful multimodal model must do more than produce fluent text: it must follow a stable response contract, identify visible evidence consistently, avoid unsupported explanations, terminate correctly, and fail transparently when uncertain.
 
-This benchmark separates API compatibility, Structured Output compliance, semantic quality, latency, termination behavior, and—once expert labels exist—task accuracy. It records enough request, response, timing, and validation context to compare local VLMs and configurations reproducibly.
+Ad hoc model tests are difficult to compare: prompts drift, requests use different settings, invalid output gets silently repaired, and successful JSON is easily mistaken for a correct answer. This benchmark fixes the evaluation conditions and keeps unsuccessful first attempts, making model and configuration differences auditable.
+
+It separates API compatibility, Structured Output compliance, semantic quality, latency, termination behavior, and—once expert labels exist—task accuracy. Each result retains the request contract, prompt, raw response, timing, validation state, and failure reason needed to reproduce or review a comparison.
 
 ## Case study: FDM 3D-printing defect diagnosis
 
 The included prompt, examples, and recorded findings use FDM defect diagnosis as one demanding visual case study. Stringing, spaghetti failure, warping, layer defects, and structural collapse can look similar from a single view, making the dataset useful for testing evidence quality and uncertainty. FDM is an example application, not the benchmark's exclusive purpose; other datasets can supply their own prompt, schema, semantic rules, and ground truth.
 
-## Architecture
+## Architecture and data flow
 
 ```mermaid
 flowchart LR
@@ -32,15 +43,17 @@ flowchart LR
 
 Each image is processed only after the previous request has completed, preventing concurrent GPU load. Source images are read in place and are never renamed, copied, moved, or modified. The current runners write per-case files; the recorded global summary was produced as a separate aggregation step. See [docs/architecture.md](docs/architecture.md) for the component-level design.
 
-## Technology
+## Technical scope
 
 - Ollama local HTTP API (`POST /api/chat`)
 - PowerShell 5.1+ runner for native Windows use
-- Python 3 runner using only the standard library
-- Vision-language models distributed through Ollama
+- Python 3.10+ runner using only the standard library
+- Local vision-language model inference through Ollama
 - JSON Schema structured outputs
 - Deterministic generation (`temperature: 0`)
 - JSON result artifacts with explicit validation states
+- Defensive error handling for API, transport, parsing, validation, filesystem, and timeout failures
+- Git/GitHub-oriented separation of public examples from ignored local datasets and raw results
 
 No Python packages are required.
 
@@ -52,6 +65,17 @@ No Python packages are required.
 - Experimental local renderer/parser variant `qwen3vl8b-renderer-experiment`, retained only to document why renderer changes do not replace instruct-trained weights
 
 The repository does not download models automatically.
+
+## Key features
+
+- **Controlled comparisons:** the same ordered dataset, prompt, schema, and generation options can be reused across models.
+- **Two equivalent runners:** native PowerShell for Windows workflows and a Python standard-library implementation.
+- **Structured Outputs:** the JSON Schema is sent through Ollama's `/api/chat` `format` field.
+- **Two-stage validation:** exact structural checks plus explicit semantic guardrails for visual evidence and labels.
+- **Auditable failures:** raw responses and validation reasons are retained; outputs are never rewritten to pass.
+- **Performance measurement:** client-observed duration and Ollama timing/termination metadata are stored per case.
+- **Operational predictability:** sequential execution avoids overlapping local GPU requests; there are no automatic retries.
+- **Portable data handling:** images can remain outside the repository and are read in place.
 
 ## Benchmark flow
 
@@ -66,7 +90,7 @@ The repository does not download models automatically.
 
 There are no automatic retries.
 
-## Structured outputs
+## Structured Outputs and validation
 
 The current request uses a closed JSON Schema with fields for global geometry, the principal structural anomaly, exactly three visual observations, a short primary diagnostic label, visual confidence, up to three unique secondary labels, and one short alternative label or `null`.
 
@@ -79,17 +103,20 @@ The current request uses a closed JSON Schema with fields for global geometry, t
 
 The image context is not reduced. The complete schema and generation settings are embedded in every result artifact.
 
-## Validation
-
 A response is accepted only if it is pure JSON, has exactly the required fields and types, contains exactly three evidence strings, uses allowed enum values, respects label length and uniqueness rules, avoids causal or prescriptive language in evidence, and finishes with `done_reason: stop`.
 
 Invalid responses are preserved unchanged and marked `invalid_output`. Transport or API failures are marked `error`. The benchmark never invents, rewrites, or repairs a diagnosis.
 
-## Recorded performance
+## Experimental results
 
-The comparable ten-image Qwen run took **640.336 seconds total**, averaging **64.034 seconds per image**. All ten responses were rejected by the current validation: six for semantic violations and four after reaching the generation limit. Two MiniCPM-V single-case trials took **31.687–37.386 seconds** and both were rejected semantically.
+| Evaluation | Cases | Valid | Invalid | Client-observed latency | Main failure signal |
+|---|---:|---:|---:|---:|---|
+| `qwen3-vl:8b-instruct`, comparable run | 10 | 0 | 10 | 640.336 s total; 64.034 s mean | 6 semantic rejections; 4 `length` stops |
+| `minicpm-v:8b`, single-case trials | 2 | 0 | 2 | 31.687–37.386 s; 34.537 s mean | Causal/speculative evidence and weak labels |
 
-Earlier experiments are documented in [docs/results.md](docs/results.md). Hardware details were not captured, so these latency measurements must not be generalized across systems.
+These are negative experimental results, not hidden setup failures: the benchmark exposed structural compliance problems, unsupported reasoning, generation-limit failures, latency differences, and output-quality limitations. Earlier renderer and thinking experiments are documented in [docs/results.md](docs/results.md).
+
+Hardware details were not captured, so these latency measurements describe this recorded environment only and must not be generalized across systems.
 
 ## Main findings
 
@@ -103,7 +130,7 @@ Earlier experiments are documented in [docs/results.md](docs/results.md). Hardwa
 
 No accuracy percentage is reported because the local ground-truth workspace is not yet expert-labeled and is intentionally excluded from the public repository.
 
-## Engineering decisions
+## Engineering decisions and demonstrated competencies
 
 - **Sequential execution:** predictable GPU utilization and comparable timing.
 - **External immutable inputs:** prompts and images remain independent of code.
@@ -114,12 +141,29 @@ No accuracy percentage is reported because the local ground-truth workspace is n
 - **Standard-library implementations:** minimal setup and no unnecessary dependencies.
 - **Private data by default:** real images, results, and local ground truth are ignored by Git.
 
-## Requirements
+Together, these choices demonstrate practical work with Python, PowerShell, REST APIs, Ollama-hosted VLMs, JSON Schema Structured Outputs, data validation, reproducible benchmarking, defensive error handling, performance measurement, and Git/GitHub repository hygiene.
 
-- Windows with PowerShell 5.1+, or Python 3
+## Requirements and installation
+
+- Windows with PowerShell 5.1+, or Python 3.10+
 - A running local Ollama server at `http://127.0.0.1:11434`
 - A locally installed vision model
 - Test images stored in `images/` or an external directory
+
+Clone the repository and enter it:
+
+```powershell
+git clone https://github.com/aricaste-cpu/local-vlm-benchmark.git
+Set-Location .\Local-VLM-Benchmark
+```
+
+Install [Ollama](https://ollama.com/), then install a compatible vision model separately. The benchmark deliberately does not download models or start the Ollama service. For example:
+
+```powershell
+ollama pull qwen3-vl:8b-instruct
+```
+
+No `pip install`, virtual environment, or PowerShell module installation is required.
 
 ## Usage
 
@@ -160,6 +204,28 @@ python benchmark.py --images-dir '..\datasets\fdm-test-images' `
   --only 1.png --model qwen3-vl:8b-instruct
 ```
 
+Both runners return a non-zero exit code when one or more cases fail validation. That behavior makes failed comparisons visible in scripts and CI rather than treating invalid model output as success.
+
+## Result format
+
+Each image produces one timestamped JSON file in `results/`. The artifact includes:
+
+| Field group | Recorded information |
+|---|---|
+| Input identity | Model name, image name/path, prompt, start time |
+| Request contract | Endpoint, streaming/thinking flags, JSON Schema, generation options |
+| Model output | Literal response, parsed structure when valid, thinking field, full Ollama response |
+| Performance | Client-observed duration plus Ollama-provided timing and token metadata |
+| Validation | `output_status`, `valid_diagnosis`, `done_reason`, error, invalidation reasons |
+
+`output_status` is `valid` when every check passes, `invalid_output` when Ollama responded but generation or validation failed, and `error` when no usable model response was returned. See the sanitized [valid Qwen example](examples/qwen-valid-result.example.json) and [invalid MiniCPM-V example](examples/minicpm-invalid-result.example.json).
+
+## Methodology
+
+Comparisons use one request at a time, an immutable prompt per run, identical source images, `temperature: 0`, `num_predict: 512`, non-streaming responses, no retries, and no output repair. The runner measures wall-clock duration, records Ollama metadata, validates the literal assistant content, persists the full case record, and only then proceeds to the next image.
+
+This design improves repeatability but does not claim bit-for-bit determinism across hardware, Ollama versions, or model builds. Full controls and threats to validity are documented in [docs/methodology.md](docs/methodology.md).
+
 ## Extending the benchmark
 
 ### Add a model
@@ -180,15 +246,14 @@ Create another file under `prompts/` and select it with `-PromptFile` or `--prom
 local-vlm-benchmark/
 ├── benchmark.ps1
 ├── benchmark.py
-├── prompts/prompt_v2.txt
-├── images/                  # private images ignored; README retained
-├── results/                 # local full results ignored
-├── examples/                # sanitized public artifacts
-├── docs/
+├── prompts/                 # external, versionable evaluation prompts
+├── images/                  # private images ignored; usage note retained
+├── results/                 # raw local results ignored; .gitkeep retained
+├── examples/                # sanitized public result artifacts
+├── docs/                    # architecture, methodology, results, portfolio summary
 ├── modelfiles/              # reproducibility artifact for a failed experiment
 ├── ground_truth.example.json
-├── .gitignore
-└── PORTFOLIO_REVIEW.md
+└── .gitignore
 ```
 
 ## Limitations
