@@ -188,7 +188,6 @@ local-vlm-benchmark/
 ├── modelfiles/              # reproducibility artifact for a failed experiment
 ├── ground_truth.example.json
 ├── .gitignore
-├── LICENSE
 └── PORTFOLIO_REVIEW.md
 ```
 
@@ -213,4 +212,6 @@ local-vlm-benchmark/
 
 ## License
 
-The benchmark code and documentation are available under the [MIT License](LICENSE). Test images, model weights, raw model outputs, and ground-truth annotations are not covered unless explicitly stated.
+Copyright © 2026 aricaste. All rights reserved.
+
+This repository is publicly available for portfolio and demonstration purposes. No permission is granted to copy, modify, distribute, or use the source code without prior authorization.

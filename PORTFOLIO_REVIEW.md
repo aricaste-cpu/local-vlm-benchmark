@@ -13,7 +13,6 @@ The final audit corrected one factual phrase in `README.md`: “checked-in groun
 ## Files created
 
 - `.gitignore` — excludes private images, complete local results, private ground truth, caches, editor files, logs, and local configuration.
-- `LICENSE` — MIT license for benchmark code and documentation.
 - `ground_truth.example.json` — synthetic public annotation template; it contains no real label.
 - `docs/architecture.md` — real component boundaries, data flow, persistence, failure states, and portability.
 - `docs/methodology.md` — research question, controls, procedure, ground-truth status, and threats to validity.
@@ -78,7 +77,7 @@ Python could not be executed in the current environment because no Python interp
 2. Confirm that no file under `results/`, no real image, and no `ground_truth.json` is staged.
 3. Run `python -m py_compile benchmark.py` and a non-inference `--list` smoke test on a Python 3 environment.
 4. Decide whether the generic experimental Modelfile adds useful context or unnecessary confusion; it is documented as a failed experiment.
-5. Replace the generic MIT copyright holder if a personal or company legal name is preferred.
+5. Confirm that the proprietary license notice in `README.md` remains appropriate for publication.
 6. Confirm rights to publish `prompt_v2.txt`, model-generated excerpts, and any future dataset annotations.
 7. Optionally add CI tests for schema validation and sensitive-path scanning.
 8. Add hardware and runtime metadata only after retrieving it from a reproducible run manifest.
