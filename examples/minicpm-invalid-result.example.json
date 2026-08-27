@@ -2,7 +2,7 @@
   "example_note": "Sanitized illustrative artifact based on a recorded minicpm-v:8b run; local identifiers were replaced and response text was shortened for publication. The complete original remains local and was rejected without repair.",
   "model": "minicpm-v:8b",
   "image": "example_002.jpg",
-  "image_path": "/data/fdm-test-images/example_002.jpg",
+  "image_path": "dataset/example_002.jpg",
   "request_settings": {
     "endpoint": "/api/chat",
     "stream": false,

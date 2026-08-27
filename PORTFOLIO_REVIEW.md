@@ -26,19 +26,18 @@ The final audit corrected one factual phrase in `README.md`: “checked-in groun
 ## Files modified
 
 - `README.md` — replaced the original local setup notes with a professional English portfolio README.
-- `benchmark.ps1` — removed the hard-coded private image path; inputs now resolve from an explicit argument, `PRINTSHERPA_IMAGES_DIR`, or repository-local `images/`. Added two focused comments explaining the schema and non-rewriting semantic guard.
-- `benchmark.py` — made input, prompt, and result defaults resolve portably from the script directory or `PRINTSHERPA_IMAGES_DIR`. Added equivalent focused comments.
+- `benchmark.ps1` — removed the hard-coded private image path; inputs now resolve from an explicit argument, `LOCAL_VLM_IMAGES_DIR`, or repository-local `images/`. Added two focused comments explaining the schema and non-rewriting semantic guard.
+- `benchmark.py` — made input, prompt, and result defaults resolve portably from the script directory or `LOCAL_VLM_IMAGES_DIR`. Added equivalent focused comments.
 - `images/README.md` — removed the private dataset path and documented safe local-data usage.
 
 The inference request, JSON Schema, generation options, validation rules, sequential execution, and no-retry behavior were not changed during this portfolio pass.
 
-## Files intentionally left unchanged
+## Local artifacts intentionally preserved
 
 - `prompts/prompt_v2.txt`
 - `ground_truth.json`
 - every file under `results/`
 - every original test image outside this repository
-- `modelfiles/printsherpa-qwen3vl8b-instruct.Modelfile`
 
 ## Information that should not be uploaded
 
@@ -52,11 +51,11 @@ The source dataset may reveal private content, origin metadata, or licensing con
 
 ### Local ground truth
 
-`ground_truth.json` is excluded. Publish a reviewed and licensed annotation set only after confirming image rights, taxonomy, reviewer consent, and whether labels reveal proprietary PrintSherpa knowledge.
+`ground_truth.json` is excluded. Publish a reviewed and licensed annotation set only after confirming image rights, taxonomy, reviewer consent, and whether labels reveal proprietary domain knowledge.
 
 ### Machine and user identifiers
 
-Absolute paths such as local drive locations and user-profile directories must not be committed. A scan of the intended public files found no project-specific drive path or Windows username. Sanitized examples use `/data/fdm-test-images/...`.
+Absolute paths such as local drive locations and user-profile directories must not be committed. A scan of the intended public files found no project-specific drive path or Windows username. Sanitized examples use relative `dataset/...` placeholders.
 
 ### Raw responses and hashes
 
@@ -78,12 +77,12 @@ Python could not be executed in the current environment because no Python interp
 1. Initialize Git only when ready, then inspect `git status --ignored` and the exact staged set.
 2. Confirm that no file under `results/`, no real image, and no `ground_truth.json` is staged.
 3. Run `python -m py_compile benchmark.py` and a non-inference `--list` smoke test on a Python 3 environment.
-4. Decide whether the experimental Modelfile adds useful context or unnecessary confusion; it is documented as a failed experiment.
+4. Decide whether the generic experimental Modelfile adds useful context or unnecessary confusion; it is documented as a failed experiment.
 5. Replace the generic MIT copyright holder if a personal or company legal name is preferred.
-6. Confirm rights to publish `prompt_v2.txt`, the PrintSherpa name, model-generated excerpts, and any future dataset annotations.
+6. Confirm rights to publish `prompt_v2.txt`, model-generated excerpts, and any future dataset annotations.
 7. Optionally add CI tests for schema validation and sensitive-path scanning.
 8. Add hardware and runtime metadata only after retrieving it from a reproducible run manifest.
 
 ## Publication readiness
 
-**Conditionally ready.** The intended public source set is documented, portable, and sanitized. It should not be pushed until the ignored/staged-file audit and Python validation above are completed. The presence of private artifacts in the working directory is acceptable only because they are excluded; Git staging must be checked carefully before the first commit.
+**READY FOR GENERIC PORTFOLIO REVIEW.** The intended public source set is documented, portable, generically branded, and sanitized. It should not be pushed until the ignored/staged-file audit and remaining environment-specific checks above are completed. The presence of private artifacts in the working directory is acceptable only because they are excluded; Git staging must be checked carefully before the first commit.

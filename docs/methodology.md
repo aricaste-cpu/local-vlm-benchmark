@@ -2,7 +2,7 @@
 
 ## Research question
 
-Can a locally hosted vision-language model provide sufficiently reliable, machine-readable diagnoses of FDM printing defects for production use in PrintSherpa?
+How reliably can locally hosted vision-language models produce machine-readable, semantically valid responses for a controlled image dataset under consistent prompts and generation settings?
 
 The acceptance bar is intentionally higher than “the model produced an answer.” A production candidate must handle images, terminate normally, obey a stable contract, distinguish observation from speculation, and agree with expert labels.
 
@@ -17,6 +17,8 @@ The acceptance bar is intentionally higher than “the model produced an answer.
 - No automatic retries.
 - Raw responses preserved unchanged.
 - No diagnostic postprocessing or repair.
+
+The included prompt and recorded artifacts support **Case study: FDM 3D-printing defect diagnosis**. The benchmark design itself is dataset-agnostic; other visual evaluation tasks can use their own versioned prompt, schema, validator, and annotations.
 
 ## Procedure
 

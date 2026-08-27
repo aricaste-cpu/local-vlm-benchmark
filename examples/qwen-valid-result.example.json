@@ -2,7 +2,7 @@
   "example_note": "Sanitized illustrative artifact based on a recorded qwen3-vl:8b-instruct run; local identifiers were replaced and evidence text was shortened for publication.",
   "model": "qwen3-vl:8b-instruct",
   "image": "example_001.png",
-  "image_path": "/data/fdm-test-images/example_001.png",
+  "image_path": "dataset/example_001.png",
   "request_settings": {
     "endpoint": "/api/chat",
     "stream": false,

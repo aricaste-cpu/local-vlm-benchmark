@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_IMAGES_DIR = Path(os.environ["PRINTSHERPA_IMAGES_DIR"]) if os.environ.get("PRINTSHERPA_IMAGES_DIR") else SCRIPT_DIR / "images"
+DEFAULT_IMAGES_DIR = Path(os.environ["LOCAL_VLM_IMAGES_DIR"]) if os.environ.get("LOCAL_VLM_IMAGES_DIR") else SCRIPT_DIR / "images"
 DEFAULT_MODEL = "qwen3-vl:8b"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}

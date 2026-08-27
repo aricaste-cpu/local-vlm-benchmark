@@ -9,7 +9,7 @@ This document summarizes only artifacts present in the local project. It does no
 | Model | Recorded runs used | Approximate duration | Thinking behavior | Structured Outputs | Main observed problems | Conclusion |
 |---|---:|---:|---|---|---|---|
 | `qwen3-vl:8b` | 1 smoke test | 445.994 s | 12,707 characters in `message.thinking`; empty `message.content` | Not tested in that run | Exhausted generation budget; `done_reason: length`; no final diagnosis | Unsuitable in its tested thinking configuration |
-| `printsherpa-qwen3vl8b-instruct` | 1 smoke test | 445.878 s | No separate thinking field, but a literal `<think>` block leaked into content | Not tested in that run | Exhausted budget; renderer/parser change did not create true instruct behavior | Failed experiment; retained as an engineering lesson |
+| `qwen3vl8b-renderer-experiment` | 1 smoke test | 445.878 s | No separate thinking field, but a literal `<think>` block leaked into content | Not tested in that run | Exhausted budget; renderer/parser change did not create true instruct behavior | Failed experiment; retained as an engineering lesson |
 | `qwen3-vl:8b-instruct` | 10-case comparable run | 640.336 s total; 64.034 s mean; 49.342–71.348 s | No thinking content in official instruct tests | API accepted JSON Schema | 0/10 passed the hardened validator; 6 semantic rejections and 4 `length` stops; qualitative class confusion | Best API compatibility tested, but not reliable enough as a sole diagnostic engine |
 | `minicpm-v:8b` | 2 single-case tests | 31.687–37.386 s; 34.537 s mean | No thinking content | API accepted JSON Schema in both runs | 0/2 passed semantic validation; causal/speculative evidence and weak labels | Faster in these samples, but output quality remained insufficient |
 
@@ -44,4 +44,4 @@ Manual review identified recurring confusion among stringing, spaghetti failure,
 
 ## Interpretation
 
-The experiments demonstrated local deployability, vision API compatibility, structured decoding, and auditable failure handling. They did not demonstrate production-grade visual reliability. A safe PrintSherpa design should avoid treating these models as a sole authority until expert-labeled evaluation establishes acceptable accuracy and calibration.
+The experiments demonstrated local deployability, vision API compatibility, structured decoding, and auditable failure handling. They did not demonstrate production-grade visual reliability. Any downstream system should avoid treating these models as a sole authority until expert-labeled evaluation establishes acceptable accuracy and calibration.

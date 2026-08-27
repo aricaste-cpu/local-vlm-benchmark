@@ -1,4 +1,4 @@
-# Variante no-thinking para el benchmark PrintSherpa.
+# Experimento genérico de renderer/parser sin thinking.
 # Reutiliza los pesos locales de qwen3-vl:8b y solo cambia renderer/parser.
 FROM qwen3-vl:8b
 

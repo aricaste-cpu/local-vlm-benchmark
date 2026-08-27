@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $ImagesDir) { $ImagesDir = if ($env:PRINTSHERPA_IMAGES_DIR) { $env:PRINTSHERPA_IMAGES_DIR } else { Join-Path $scriptDir 'images' } }
+if (-not $ImagesDir) { $ImagesDir = if ($env:LOCAL_VLM_IMAGES_DIR) { $env:LOCAL_VLM_IMAGES_DIR } else { Join-Path $scriptDir 'images' } }
 if (-not $PromptFile) { $PromptFile = Join-Path $scriptDir 'prompts\prompt_v2.txt' }
 if (-not $ResultsDir) { $ResultsDir = Join-Path $scriptDir 'results' }
 $extensions = @('.jpg', '.jpeg', '.png', '.webp', '.bmp')

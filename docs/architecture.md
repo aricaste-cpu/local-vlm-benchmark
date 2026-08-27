@@ -2,7 +2,7 @@
 
 ## System boundary
 
-PrintSherpa Vision Benchmark is an offline evaluation harness. It does not train models, modify Ollama, or alter test images. Its boundary contains input discovery, request construction, sequential orchestration, validation, and result persistence. Model execution belongs to the local Ollama service.
+Local VLM Benchmark is an offline evaluation harness. It does not train models, modify Ollama, or alter test images. Its boundary contains input discovery, request construction, sequential orchestration, validation, and result persistence. Model execution belongs to the local Ollama service.
 
 ## Components
 
@@ -66,4 +66,4 @@ No retry policy is implemented, because retries would change the sample count an
 
 ## Portability
 
-No personal path is required. Input resolution follows explicit `-ImagesDir` / `--images-dir`, then `PRINTSHERPA_IMAGES_DIR`, then repository-local `images/`. PowerShell and Python use only platform or standard-library functionality.
+No personal path is required. Input resolution follows explicit `-ImagesDir` / `--images-dir`, then `LOCAL_VLM_IMAGES_DIR`, then repository-local `images/`. PowerShell and Python use only platform or standard-library functionality.

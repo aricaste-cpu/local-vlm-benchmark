@@ -1,16 +1,20 @@
-# PrintSherpa Vision Benchmark
+# Local VLM Benchmark
 
-A local, reproducible benchmark for evaluating vision-language models as potential diagnostic engines for FDM 3D-print defects.
+A reproducible benchmark for evaluating locally hosted vision-language models across image datasets with consistent prompts, Structured Outputs, semantic validation, and performance metrics.
 
-PrintSherpa Vision Benchmark sends test images to locally hosted [Ollama](https://ollama.com/) models, captures the complete API response, measures inference time, enforces a JSON Schema, and validates whether each response is usable by downstream software. It was built to answer a production question—not merely whether a model can run, but whether it is reliable enough to support automated defect diagnosis.
+Local VLM Benchmark sends image cases to models hosted by [Ollama](https://ollama.com/), captures complete API responses, measures inference time, enforces a JSON Schema, and validates whether each response is usable by downstream software. It supports repeatable comparisons between models, prompts, datasets, and runtime configurations without changing source images or repairing model output.
 
 > **Successful structured output compliance does not imply diagnostic accuracy.**
 
-## Why this project exists
+## What this project evaluates
 
-Visual FDM diagnosis is deceptively difficult. Stringing, spaghetti failure, warping, layer defects, and structural collapse can look similar from a single viewpoint. A useful production model must therefore do more than produce fluent text: it must identify visible evidence consistently, avoid unsupported explanations, return machine-readable data, and fail transparently when uncertain.
+A useful multimodal model must do more than produce fluent text: it must follow a stable response contract, identify visible evidence consistently, avoid unsupported explanations, terminate correctly, and fail transparently when uncertain.
 
-This benchmark separates API compatibility, structured-output compliance, semantic quality, latency, termination behavior, and—once expert labels exist—diagnostic accuracy. The experiments showed that the tested local models ran successfully, but did not demonstrate sufficiently reliable visual diagnosis to serve as PrintSherpa's sole production diagnostic engine.
+This benchmark separates API compatibility, Structured Output compliance, semantic quality, latency, termination behavior, and—once expert labels exist—task accuracy. It records enough request, response, timing, and validation context to compare local VLMs and configurations reproducibly.
+
+## Case study: FDM 3D-printing defect diagnosis
+
+The included prompt, examples, and recorded findings use FDM defect diagnosis as one demanding visual case study. Stringing, spaghetti failure, warping, layer defects, and structural collapse can look similar from a single view, making the dataset useful for testing evidence quality and uncertainty. FDM is an example application, not the benchmark's exclusive purpose; other datasets can supply their own prompt, schema, semantic rules, and ground truth.
 
 ## Architecture
 
@@ -45,7 +49,7 @@ No Python packages are required.
 - `qwen3-vl:8b`
 - `qwen3-vl:8b-instruct`
 - `minicpm-v:8b`
-- Experimental local renderer/parser variant `printsherpa-qwen3vl8b-instruct`, retained only to document why renderer changes do not replace instruct-trained weights
+- Experimental local renderer/parser variant `qwen3vl8b-renderer-experiment`, retained only to document why renderer changes do not replace instruct-trained weights
 
 The repository does not download models automatically.
 
@@ -122,7 +126,7 @@ No accuracy percentage is reported because the local ground-truth workspace is n
 Keep private images outside the repository when possible:
 
 ```powershell
-$env:PRINTSHERPA_IMAGES_DIR = 'D:\datasets\fdm-test-images'
+$env:LOCAL_VLM_IMAGES_DIR = '..\datasets\fdm-test-images'
 ```
 
 List cases without inference:
@@ -135,7 +139,7 @@ Run one case first:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\benchmark.ps1 `
-  -ImagesDir 'D:\datasets\fdm-test-images' `
+  -ImagesDir '..\datasets\fdm-test-images' `
   -Only 1.png `
   -Model qwen3-vl:8b-instruct `
   -PromptFile .\prompts\prompt_v2.txt
@@ -145,14 +149,14 @@ Run all detected cases sequentially:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\benchmark.ps1 `
-  -ImagesDir 'D:\datasets\fdm-test-images' `
+  -ImagesDir '..\datasets\fdm-test-images' `
   -Model qwen3-vl:8b-instruct
 ```
 
 Python exposes equivalent options:
 
 ```powershell
-python benchmark.py --images-dir 'D:\datasets\fdm-test-images' `
+python benchmark.py --images-dir '..\datasets\fdm-test-images' `
   --only 1.png --model qwen3-vl:8b-instruct
 ```
 
@@ -173,7 +177,7 @@ Create another file under `prompts/` and select it with `-PromptFile` or `--prom
 ## Repository structure
 
 ```text
-PrintSherpa-Benchmark/
+local-vlm-benchmark/
 ├── benchmark.ps1
 ├── benchmark.py
 ├── prompts/prompt_v2.txt
