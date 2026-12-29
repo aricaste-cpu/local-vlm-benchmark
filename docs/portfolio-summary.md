@@ -14,4 +14,4 @@ The benchmark is designed for extension with expert-labeled datasets, additional
 
 ## Hardware used
 
-Hardware details were not captured in the project artifacts. Add CPU, GPU, VRAM, RAM, operating-system build, Ollama version, model digest, and accelerator/runtime configuration before presenting latency as a reproducible hardware benchmark.
+Hardware details were not captured in the project artifacts, so the recorded latencies are not a reproducible hardware benchmark. CPU, GPU, VRAM, RAM, operating-system build, Ollama version, model digest, and accelerator/runtime configuration are unknown for these runs.

@@ -1,9 +1,9 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$ImagesDir,
     [string]$PromptFile,
     [string]$ResultsDir,
-    [string]$Model = 'qwen3-vl:8b',
+    [string]$Model = 'qwen3-vl:8b-instruct',
     [string]$OllamaUrl = 'http://127.0.0.1:11434',
     [string]$Only,
     [int]$TimeoutSec = 600,
@@ -161,20 +161,21 @@ try {
             started_at_utc = $startedAt
             error = $caseError
             output_status = if ($null -eq $caseError) { 'valid' } elseif ($null -ne $rawResponse -and -not [string]::IsNullOrWhiteSpace($responseText)) { 'invalid_output' } else { 'error' }
-            invalidation_reasons = if ($null -ne $caseError -and $null -ne $rawResponse) { @($caseError) } else { @() }
+            invalidation_reasons = @(if ($null -ne $caseError -and $null -ne $rawResponse) { $caseError })
             done_reason = if ($null -ne $rawResponse) { $rawResponse.done_reason } else { $null }
             valid_diagnosis = ($null -eq $caseError -and $null -ne $structuredResponse)
             ollama_response = $rawResponse
         }
         $timestamp = Get-Date -Format 'yyyyMMdd_HHmmss_fff'
-        $target = Join-Path $ResultsDir "$($image.BaseName)_$timestamp.json"
-        $result | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $target -Encoding UTF8
+        $target = Join-Path $ResultsDir "$($image.BaseName)_$($timestamp)_$([Guid]::NewGuid().ToString('N')).json"
+        # -NoClobber fails instead of overwriting if the name already exists.
+        $result | ConvertTo-Json -Depth 20 | Out-File -LiteralPath $target -Encoding utf8 -NoClobber
         if ($caseError) { Write-Error -ErrorAction Continue "Error en $($image.Name): $caseError" }
         Write-Host "  Resultado: $target ($($result.duration_seconds) s)"
     }
     if ($failures -gt 0) { exit 1 }
     exit 0
 } catch {
-    Write-Error "ERROR: $($_.Exception.Message)"
+    Write-Error -ErrorAction Continue "ERROR: $($_.Exception.Message)"
     exit 2
 }

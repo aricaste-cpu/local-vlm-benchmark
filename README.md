@@ -154,7 +154,7 @@ Clone the repository and enter it:
 
 ```powershell
 git clone https://github.com/aricaste-cpu/local-vlm-benchmark.git
-Set-Location .\Local-VLM-Benchmark
+Set-Location .\local-vlm-benchmark
 ```
 
 Install [Ollama](https://ollama.com/), then install a compatible vision model separately. The benchmark deliberately does not download models or start the Ollama service. For example:
@@ -164,6 +164,8 @@ ollama pull qwen3-vl:8b-instruct
 ```
 
 No `pip install`, virtual environment, or PowerShell module installation is required.
+
+Both runners default to `qwen3-vl:8b-instruct`; use `-Model` or `--model` to select another installed model.
 
 ## Usage
 
@@ -208,7 +210,7 @@ Both runners return a non-zero exit code when one or more cases fail validation.
 
 ## Result format
 
-Each image produces one timestamped JSON file in `results/`. The artifact includes:
+Each image produces one JSON file in `results/`, named from the image stem, a timestamp, and a random identifier so that earlier results are not overwritten. The artifact includes:
 
 | Field group | Recorded information |
 |---|---|
@@ -256,6 +258,14 @@ local-vlm-benchmark/
 └── .gitignore
 ```
 
+## Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The regression tests run both runners against a simulated Ollama on `127.0.0.1`. No model is loaded, so they are not benchmark results and say nothing about model quality. PowerShell tests are skipped when the corresponding shell is unavailable.
+
 ## Limitations
 
 - Expert ground truth is incomplete, so the project reports compliance and qualitative failure modes rather than accuracy scores.
@@ -273,7 +283,7 @@ local-vlm-benchmark/
 - Add accuracy, per-class precision/recall, calibration, abstention, and inter-rater agreement metrics.
 - Evaluate multi-view inputs and image-quality controls.
 - Compare specialist fine-tunes and hybrid vision plus rule-based systems.
-- Add automated tests for schema and validator edge cases.
+- Extend automated tests to more schema and validator edge cases.
 
 ## License
 

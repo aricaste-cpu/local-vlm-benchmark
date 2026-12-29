@@ -11,13 +11,14 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_IMAGES_DIR = Path(os.environ["LOCAL_VLM_IMAGES_DIR"]) if os.environ.get("LOCAL_VLM_IMAGES_DIR") else SCRIPT_DIR / "images"
-DEFAULT_MODEL = "qwen3-vl:8b"
+DEFAULT_MODEL = "qwen3-vl:8b-instruct"
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 # Sent directly to Ollama's /api/chat `format` field.
@@ -134,13 +135,13 @@ def run_case(image: Path, prompt: str, model: str, base_url: str, timeout: int, 
         )
         response_text = raw_response.get("message", {}).get("content", "")
         thinking_text = raw_response.get("message", {}).get("thinking")
-        if raw_response.get("done_reason") != "stop":
-            raise RuntimeError(f"Fallo de generación: done_reason={raw_response.get('done_reason')!r}")
-        structured_response = validate_structured_response(response_text)
-        if raw_response.get("done_reason") == "length" and not response_text.strip():
+        if raw_response.get("done_reason") == "length" and not (response_text or "").strip():
             raise RuntimeError("Fallo de generación: Ollama terminó con done_reason='length' y message.content vacío")
         if not think and raw_response.get("done_reason") == "length" and response_text.lstrip().startswith("<think>"):
             raise RuntimeError("Fallo de generación: thinking se filtró dentro de message.content y agotó el límite")
+        if raw_response.get("done_reason") != "stop":
+            raise RuntimeError(f"Fallo de generación: done_reason={raw_response.get('done_reason')!r}")
+        structured_response = validate_structured_response(response_text)
     except Exception as exc:  # El error se registra y el benchmark puede continuar.
         error = f"{type(exc).__name__}: {exc}"
 
@@ -158,7 +159,7 @@ def run_case(image: Path, prompt: str, model: str, base_url: str, timeout: int, 
         "duration_seconds": round(time.perf_counter() - start, 3),
         "started_at_utc": started_at,
         "error": error,
-        "output_status": "valid" if error is None else ("invalid_output" if raw_response and response_text else "error"),
+        "output_status": "valid" if error is None else ("invalid_output" if raw_response and (response_text or "").strip() else "error"),
         "invalidation_reasons": [error] if error is not None and raw_response is not None else [],
         "done_reason": raw_response.get("done_reason") if raw_response else None,
         "valid_diagnosis": error is None and structured_response is not None,
@@ -168,9 +169,12 @@ def run_case(image: Path, prompt: str, model: str, base_url: str, timeout: int, 
 
 def write_result(output_dir: Path, result: dict) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    target = output_dir / f"{Path(result['image']).stem}_{timestamp}.json"
-    target.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    target = output_dir / f"{Path(result['image']).stem}_{timestamp}_{uuid.uuid4().hex}.json"
+    content = json.dumps(result, ensure_ascii=False, indent=2)
+    # "x" fails instead of overwriting if the name already exists.
+    with target.open("x", encoding="utf-8") as handle:
+        handle.write(content)
     return target
 
 
